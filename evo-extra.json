@@ -1,0 +1,8 @@
+{
+  "name": "DashboardStats Widget",
+  "type": "widget",
+  "name_in_evo": "DashboardStats",
+  "category": "widgets",
+  "description": "Dashboard Stats widget plugin for Evolution CMS",
+  "author": "Nicola Lambathakis"
+}

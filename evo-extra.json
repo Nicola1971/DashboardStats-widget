@@ -1,8 +1,9 @@
 {
   "name": "DashboardStats Widget",
-  "type": "widget",
+  "type": "plugin",
   "name_in_evo": "DashboardStats",
   "category": "Widgets",
   "description": "Dashboard Stats widget plugin for Evolution CMS",
-  "author": "Nicola Lambathakis"
+  "author": "Nicola1971",
+  "image": "assets/plugins/dashboardstats/thumb.webp"
 }

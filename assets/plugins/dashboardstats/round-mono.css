@@ -1,0 +1,90 @@
+/*
+ * DashboardStats - round-mono
+ * Monochrome version of the "round" style.
+ * Follows the manager theme mode: light (lightness, light, dark) and darkness.
+ */
+.statcontainer {
+	width: 100%;
+	--ds-top: #fafbfc;
+	--ds-bottom: #eef0f2;
+	--ds-border: rgba(0, 0, 0, 0.08);
+	--ds-text: #2b3038;
+	--ds-muted: #7a828c;
+	--ds-icon: #8a929b;
+}
+.darkness .statcontainer {
+	--ds-top: #2a2d34;
+	--ds-bottom: #32363e;
+	--ds-border: rgba(255, 255, 255, 0.08);
+	--ds-text: #e6e8eb;
+	--ds-muted: #969ca5;
+	--ds-icon: #8d939c;
+}
+/* Widget grid: the dashboard (.row.form-row.widgets) removes the left padding
+   of every nested column, so the boxes were not centered in the card */
+.widgets .card-block > .statcontainer { padding-left: 1rem; padding-right: 1rem; }
+.statcontainer > .container { padding-left: 0; padding-right: 0; }
+.statcontainer > .container > .row { margin-left: -8px; margin-right: -8px; }
+.statcontainer > .container > .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; }
+.statcontainer .statbox {
+	box-sizing: border-box;
+	position: relative;
+	display: block;
+	width: 120px;
+	height: 120px;
+	margin: 15px auto;
+	border-radius: 50%;
+	border: 1px solid var(--ds-border);
+	background-color: var(--ds-top);
+	background-image: linear-gradient(var(--ds-top) 50%, var(--ds-bottom) 50%);
+	overflow: hidden;
+}
+.statcontainer .count {
+	box-sizing: border-box;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 50%;
+	padding: 0 14px 5px;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: center;
+	text-align: center;
+	font-size: 0.7rem;
+	line-height: 1.1;
+	color: var(--ds-muted);
+}
+.statcontainer .count h3 {
+	margin: 0 0 2px 0;
+	padding: 0;
+	font-size: 22px;
+	font-weight: 500;
+	line-height: 1;
+	color: var(--ds-text);
+	text-shadow: none;
+	font-variant-numeric: tabular-nums;
+}
+.statcontainer .staticon {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 50%;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+.statcontainer .staticon i {
+	display: block;
+	margin: 0;
+	font-size: 24px;
+	color: var(--ds-icon) !important;
+}
+/* Tabler icons (iconSet = tabler): drawn larger than 1em because the Tabler glyphs
+   have more inner space than Font Awesome; the negative margins keep the same layout */
+.statcontainer .staticon i.ds-tabler { font-style: normal; line-height: 1; }
+.statcontainer .staticon i.ds-tabler svg { display: block; width: 1.35em; height: 1.35em; margin: -0.175em auto; stroke-width: 1.75; }

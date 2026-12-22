@@ -4,18 +4,21 @@
  * Dashboard Stats widget plugin for Evolution CMS
  * @author    Nicola Lambathakis
  * @category    plugin
- * @version    3.2.5
+ * @version    3.3.0
  * @license	   http://www.gnu.org/copyleft/gpl.html GNU Public License (GPL)
  * @internal    @events OnManagerWelcomeHome,OnManagerMainFrameHeaderHTMLBlock
  * @internal    @installset base
  * @internal    @modx_category Dashboard
  * @author      Nicola Lambathakis http://www.tattoocms.it/
  * @documentation Requirements: This plugin requires Evolution 1.4 or later
- * @reportissues https://github.com/Nicola1971/WelcomeStats-EvoDashboard-Plugin/issues
+ * @reportissues https://github.com/Nicola1971/DashboardStats-widget/issues
  * @link
- * @lastupdate  12/11/2026
- * @internal    @properties &wdgVisibility=Show widget for:;menu;All,AdminOnly,AdminExcluded,ThisRoleOnly,ThisUserOnly;All &ThisRole=Run only for this role:;string;;;(role id) &ThisUser=Run only for this user:;string;;;(username) &wdgTitle= Stats widget Title:;string;Evo Stats  &wdgicon= widget icon:;string;fa-bar-chart-o  &Style= Style:;list;box,round,lite;box &wdgposition=widget position:;text;1 &wdgsizex=widget width:;list;12,6,4,3;12 &DocCountLabel= Documents count label:;string;Documents &startID= Documents count parent:;string;0 &WebUserCountLabel= Web Users label:;string;Web Users &webGroup= Users Web Group:;string;all &UserCountLabel= Manager Users label:;string;Manager Users &AdminCountLabel= Admin label:;string;Admins &HeadBG= Widget Title Background color:;string; &HeadColor= Widget title color:;string; &BodyBG= Widget Body Background color:;string; &BodyColor= Widget Body text color:;string;
+ * @lastupdate  22/12/2026
+ * @internal    @properties &wdgVisibility=Show widget for:;menu;All,AdminOnly,AdminExcluded,ThisRoleOnly,ThisUserOnly;All &ThisRole=Run only for this role:;string;;;(role id) &ThisUser=Run only for this user:;string;;;(username) &wdgTitle= Stats widget Title:;string;Evo Stats  &wdgicon= widget icon:;string;fa-bar-chart-o  &iconSet=Icon set:;list;fontawesome,tabler;fontawesome  &Style= Style:;list;box,round,lite,box-mono,round-mono,lite-mono;box &wdgposition=widget position:;text;1 &wdgsizex=widget width:;list;12,6,4,3;12 &DocCountLabel= Documents count label:;string;Documents &startID= Documents count parent:;string;0 &WebUserCountLabel= Web Users label:;string;Web Users &webGroup= Users Web Group:;string;all &UserCountLabel= Manager Users label:;string;Manager Users &AdminCountLabel= Admin label:;string;Admins &HeadBG= Widget Title Background color:;string; &HeadColor= Widget title color:;string; &BodyBG= Widget Body Background color:;string; &BodyColor= Widget Body text color:;string;
  */
+// plugin version, added to the CSS url so browsers load the new styles after an update
+$dsVersion = '3.3.0';
+
 // get manager role and username
 $role = (int)($_SESSION['mgrRole'] ?? 0);
 $user = (string)($_SESSION['mgrShortname'] ?? '');
@@ -27,6 +30,7 @@ $ThisRole          = trim((string)($ThisRole ?? ''));
 $ThisUser          = trim((string)($ThisUser ?? ''));
 $wdgTitle          = (string)($wdgTitle ?? 'Evo Stats');
 $wdgicon           = (string)($wdgicon ?? 'fa-bar-chart-o');
+$iconSet           = (string)($iconSet ?? 'fontawesome');
 $Style             = (string)($Style ?? 'box');
 $wdgposition       = (string)($wdgposition ?? '1');
 $wdgsizex          = (string)($wdgsizex ?? '12');
@@ -41,11 +45,14 @@ $HeadColor         = (string)($HeadColor ?? '');
 $BodyBG            = (string)($BodyBG ?? '');
 $BodyColor         = (string)($BodyColor ?? '');
 
-if (!in_array($Style, array('box', 'round', 'lite'), true)) {
+if (!in_array($Style, array('box', 'round', 'lite', 'box-mono', 'round-mono', 'lite-mono'), true)) {
     $Style = 'box';
 }
 if (!in_array($wdgsizex, array('12', '6', '4', '3'), true)) {
     $wdgsizex = '12';
+}
+if (!in_array($iconSet, array('fontawesome', 'tabler'), true)) {
+    $iconSet = 'fontawesome';
 }
 if ($webGroup === '') {
     $webGroup = 'all';
@@ -73,7 +80,7 @@ if ($showWidget) {
     switch ($e->name) {
         /* load styles with OnManagerMainFrameHeaderHTMLBlock */
         case 'OnManagerMainFrameHeaderHTMLBlock':
-            $e->output('<link type="text/css" rel="stylesheet" href="' . MODX_SITE_URL . 'assets/plugins/dashboardstats/' . $Style . '.css">');
+            $e->output('<link type="text/css" rel="stylesheet" href="' . MODX_SITE_URL . 'assets/plugins/dashboardstats/' . $Style . '.css?v=' . $dsVersion . '">');
             break;
 
         case 'OnManagerWelcomeHome':
@@ -155,34 +162,89 @@ if ($showWidget) {
             $userscount = (int)$modx->db->getValue($modx->db->select('COUNT(*)', $userstable, 'role > 1'));
             $admincount = (int)$modx->db->getValue($modx->db->select('COUNT(*)', $userstable, 'role = 1'));
 
+            // icons: Font Awesome (default) or Tabler
+            // Tabler: Evo 3.5+ provides the svg() helper (blade-tabler-icons), any icon name works;
+            // on older versions the icons below are bundled with the plugin (Tabler Icons, MIT)
+            $tablerPaths = array(
+                'file'        => '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/>',
+                'users'       => '<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
+                'user'        => '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>',
+                'user-shield' => '<path d="M6 21v-2a4 4 0 0 1 4 -4h2"/><path d="M22 16c0 4 -2.5 6 -3.5 6s-3.5 -2 -3.5 -6c1 0 2.5 -.5 3.5 -1.5c1 1 2.5 1.5 3.5 1.5"/><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/>',
+                'chart-bar'   => '<path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/>'
+            );
+            $tablerSvg = function ($name, $size = 24) use ($tablerPaths) {
+                $name = preg_replace('/[^a-z0-9-]/', '', strtolower((string)$name));
+                if ($name === '') {
+                    return '';
+                }
+                if (function_exists('svg')) {
+                    try {
+                        $icon = svg('tabler-' . $name, '', array('width' => $size, 'height' => $size));
+                        if (is_object($icon) && method_exists($icon, 'toHtml')) {
+                            return (string)$icon->toHtml();
+                        }
+                    } catch (\Throwable $t) {
+                        // icon not available: use the bundled one
+                    }
+                }
+                if (!isset($tablerPaths[$name])) {
+                    return '';
+                }
+                return '<svg xmlns="http://www.w3.org/2000/svg" width="' . (int)$size . '" height="' . (int)$size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $tablerPaths[$name] . '</svg>';
+            };
+            $statIcon = function ($fa, $tabler, $label) use ($iconSet, $tablerSvg, $h) {
+                if ($iconSet === 'tabler') {
+                    $svg = $tablerSvg($tabler);
+                    if ($svg !== '') {
+                        return '<i title="' . $h($label) . '" class="ds-tabler">' . $svg . '</i>';
+                    }
+                }
+                return '<i title="' . $h($label) . '" class="fa ' . $fa . ' fa-4x"></i>';
+            };
+
+            // widget header icon: with Tabler, a "tabler-name" value in &wdgicon chooses the icon
+            $headIcon = $h($wdgicon);
+            $headSvg = '';
+            if ($iconSet === 'tabler') {
+                $headName = (strpos($wdgicon, 'tabler-') === 0) ? substr($wdgicon, 7) : 'chart-bar';
+                $headSvg = $tablerSvg($headName, 18);
+                if ($headSvg === '' && $headName !== 'chart-bar') {
+                    $headSvg = $tablerSvg('chart-bar', 18);
+                }
+                if ($headSvg !== '') {
+                    $headIcon = '';
+                    $headSvg = '<span class="ds-head-icon" style="display:inline-block;line-height:0;vertical-align:-3px">' . $headSvg . '</span> ';
+                }
+            }
+
             /* Widget Box */
             $WidgetOutput = '
 <div class="container">
 <div class="row">
 <div class="col-lg-3 col-sm-6 col-xs-6">
 <div class="statbox sblue">
-<div class="staticon"><i title="' . $h($DocCountLabel) . '" class="fa fa-file fa-4x"></i></div>
+<div class="staticon">' . $statIcon('fa-file', 'file', $DocCountLabel) . '</div>
 <div class="count"><h3> ' . $num . ' </h3> ' . $h($DocCountLabel) . ' </div>
 </div>
 </div>
 
 <div class="col-lg-3 col-sm-6 col-xs-6">
 <div class="statbox sgreen">
-<div class="staticon"><i title="' . $h($WebUserCountLabel) . '" class="fa fa-users fa-4x"></i></div>
+<div class="staticon">' . $statIcon('fa-users', 'users', $WebUserCountLabel) . '</div>
 <div class="count"><h3 class="counter"> ' . $count . ' </h3> ' . $h($WebUserCountLabel) . ' </div>
 </div>
 </div>
 
 <div class="col-lg-3 col-sm-6 col-xs-6">
 <div class="statbox syellow">
-<div class="staticon"><i title="' . $h($UserCountLabel) . '" class="fa fa-user fa-4x"></i></div>
+<div class="staticon">' . $statIcon('fa-user', 'user', $UserCountLabel) . '</div>
 <div class="count"><h3 class="counter"> ' . $userscount . ' </h3> ' . $h($UserCountLabel) . ' </div>
 </div>
 </div>
 
 <div class="col-lg-3 col-sm-6 col-xs-6">
 <div class="statbox sred">
-<div class="staticon"><i title="' . $h($AdminCountLabel) . '" class="fa fa-user-md fa-4x"></i></div>
+<div class="staticon">' . $statIcon('fa-user-md', 'user-shield', $AdminCountLabel) . '</div>
 <div class="count"><h3 class="counter"> ' . $admincount . ' </h3> ' . $h($AdminCountLabel) . ' </div>
 </div>
 </div>
@@ -198,8 +260,8 @@ if ($showWidget) {
                 'cols'      => 'col-md-' . $wdgsizex,
                 'headAttr'  => 'style="background-color:' . $h($HeadBG) . '; color:' . $h($HeadColor) . ';"',
                 'bodyAttr'  => 'style="background-color:' . $h($BodyBG) . '; color:' . $h($BodyColor) . ';"',
-                'icon'      => $h($wdgicon),
-                'title'     => $h($wdgTitle) . ' ' . $button_pl_config,
+                'icon'      => $headIcon,
+                'title'     => $headSvg . $h($wdgTitle) . ' ' . $button_pl_config,
                 'body'      => '<div class="col-lg-12 col-md-12 col-sm-12 statcontainer">' . $WidgetOutput . ' </div>'
             );
             $e->output(serialize($widgets));

@@ -1,0 +1,66 @@
+/*
+ * DashboardStats - box-mono
+ * Monochrome version of the "box" style.
+ * Follows the manager theme mode: light (lightness, light, dark) and darkness.
+ */
+.statcontainer {
+	width: 100%;
+	--ds-bg: #f6f7f8;
+	--ds-border: rgba(0, 0, 0, 0.06);
+	--ds-text: #2b3038;
+	--ds-muted: #7a828c;
+	--ds-icon: #b9bec5;
+	--ds-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.05);
+}
+.darkness .statcontainer {
+	--ds-bg: #2a2d34;
+	--ds-border: rgba(255, 255, 255, 0.06);
+	--ds-text: #e6e8eb;
+	--ds-muted: #969ca5;
+	--ds-icon: #5f656e;
+	--ds-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.25);
+}
+/* Widget grid: the dashboard (.row.form-row.widgets) removes the left padding
+   of every nested column, so the boxes were not centered in the card */
+.widgets .card-block > .statcontainer { padding-left: 1rem; padding-right: 1rem; }
+.statcontainer > .container { padding-left: 0; padding-right: 0; }
+.statcontainer > .container > .row { margin-left: -8px; margin-right: -8px; }
+.statcontainer > .container > .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; }
+.statcontainer .statbox {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	height: 75px;
+	margin: 10px 0;
+	padding: 10px 16px;
+	background-color: var(--ds-bg);
+	border: 1px solid var(--ds-border);
+	border-radius: 10px;
+	color: var(--ds-text);
+	overflow: hidden;
+	transition: box-shadow 0.35s;
+}
+.statcontainer .statbox:hover { box-shadow: var(--ds-shadow); }
+.statcontainer .staticon { padding: 0; line-height: 1; }
+.statcontainer .staticon i { color: var(--ds-icon) !important; font-size: 34px; }
+.statcontainer .count {
+	text-align: right;
+	font-size: 0.8rem;
+	line-height: 1.2;
+	color: var(--ds-muted);
+}
+.statcontainer .count h3 {
+	margin: 0 0 2px 0;
+	padding: 0;
+	font-size: 26px;
+	font-weight: 500;
+	line-height: 1.1;
+	color: var(--ds-text);
+	font-variant-numeric: tabular-nums;
+}
+/* Tabler icons (iconSet = tabler): drawn larger than 1em because the Tabler glyphs
+   have more inner space than Font Awesome; the negative margins keep the same layout */
+.statcontainer .staticon i.ds-tabler { font-style: normal; line-height: 1; }
+.statcontainer .staticon i.ds-tabler svg { display: block; width: 1.35em; height: 1.35em; margin: -0.175em auto; stroke-width: 1.75; }

@@ -1,17 +1,25 @@
 .statbox {
-width: 100%;
-	padding:10px;
-	margin: 0px;
-    margin:10px 0 10px 10px;
+box-sizing: border-box;
+	width: 100%;
+	padding:10px 16px;
+	margin:10px 0;
     color: #FFFFFF;
-	display:block;
+	display:flex;
+	align-items: center;
+	justify-content: space-between;
 	border-radius: 6px;
 	height: 75px;
 	overflow: hidden;
 }
 .statcontainer {width: 100%;}
-.staticon{float:left; padding:10px 5px 5px;}
-.staticon i{color: #FFFFFF!important; font-size:45px;}
+/* Widget grid: the dashboard (.row.form-row.widgets) removes the left padding
+   of every nested column, so the boxes were not centered in the card */
+.widgets .card-block > .statcontainer { padding-left: 1rem; padding-right: 1rem; }
+.statcontainer > .container { padding-left: 0; padding-right: 0; }
+.statcontainer > .container > .row { margin-left: -8px; margin-right: -8px; }
+.statcontainer > .container > .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; }
+.staticon{padding:0; line-height:1;}
+.staticon i{color: #FFFFFF!important; font-size:34px;}
 .count{float:right; text-align:right;}
 .count h3{padding:2px 5px 5px; font-size:30px; margin-bottom: 2px;}
 
@@ -19,3 +27,7 @@ width: 100%;
 .syellow {background-color: #f0ad4e;}
 .sgreen {background-color: #5cb85c;}
 .sblue {background-color: #428bca;}
+/* Tabler icons (iconSet = tabler): drawn larger than 1em because the Tabler glyphs
+   have more inner space than Font Awesome; the negative margins keep the same layout */
+.statcontainer .staticon i.ds-tabler { font-style: normal; line-height: 1; }
+.statcontainer .staticon i.ds-tabler svg { display: block; width: 1.35em; height: 1.35em; margin: -0.175em auto; }

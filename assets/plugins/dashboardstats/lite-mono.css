@@ -1,0 +1,70 @@
+/*
+ * DashboardStats - lite-mono
+ * Monochrome version of the "lite" style.
+ * Follows the manager theme mode: light (lightness, light, dark) and darkness.
+ */
+.statcontainer {
+	width: 100%;
+	--ds-circle: #f3f4f6;
+	--ds-border: rgba(0, 0, 0, 0.08);
+	--ds-text: #2b3038;
+	--ds-muted: #7a828c;
+	--ds-icon: #4a5058;
+}
+.darkness .statcontainer {
+	--ds-circle: #2a2d34;
+	--ds-border: rgba(255, 255, 255, 0.08);
+	--ds-text: #e6e8eb;
+	--ds-muted: #969ca5;
+	--ds-icon: #c3c7cd;
+}
+/* Widget grid: the dashboard (.row.form-row.widgets) removes the left padding
+   of every nested column, so the boxes were not centered in the card */
+.widgets .card-block > .statcontainer { padding-left: 1rem; padding-right: 1rem; }
+.statcontainer > .container { padding-left: 0; padding-right: 0; }
+.statcontainer > .container > .row { margin-left: -8px; margin-right: -8px; }
+.statcontainer > .container > .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; }
+.statcontainer .statbox {
+	display: flex;
+	align-items: center;
+	width: 200px;
+	max-width: 100%;
+	margin: 15px auto;
+	overflow: hidden;
+	color: var(--ds-text);
+}
+.statcontainer .staticon { flex: 0 0 auto; padding: 0; line-height: 1; }
+.statcontainer .staticon i {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	font-size: 18px;
+	background-color: var(--ds-circle);
+	border: 1px solid var(--ds-border);
+	color: var(--ds-icon) !important;
+}
+.statcontainer .count {
+	margin: 0 0 0 14px;
+	padding: 0;
+	text-align: left;
+	font-size: 0.8rem;
+	line-height: 1.2;
+	color: var(--ds-muted);
+}
+.statcontainer .count h3 {
+	margin: 0 0 1px 0;
+	padding: 0;
+	font-size: 24px;
+	font-weight: 500;
+	line-height: 1.1;
+	color: var(--ds-text);
+	font-variant-numeric: tabular-nums;
+}
+/* Tabler icons (iconSet = tabler): drawn larger than 1em because the Tabler glyphs
+   have more inner space than Font Awesome; the negative margins keep the same layout */
+.statcontainer .staticon i.ds-tabler { font-style: normal; line-height: 1; }
+.statcontainer .staticon i.ds-tabler svg { display: block; width: 1.2em; height: 1.2em; margin: -0.1em auto; stroke-width: 1.75; }

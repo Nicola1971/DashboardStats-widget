@@ -1,24 +1,29 @@
 .statbox {
     width: 200px;
-	display:block;
+    max-width: 100%;
+	display:flex;
+	align-items: center;
 	overflow: hidden;
     margin: 15px auto 15px auto;
     position: relative;
 }
 .statcontainer {width: 100%;}
-.staticon{    float:left;
-width: 30px;
-    height: 30px;
-    padding: 6px 6px;
-    border-radius: 15px;
-    text-align: center;
-    font-size: 12px;
-    line-height: 1.428571429;}
-.staticon i{display:inline-block; padding: 10px;border-radius: 25px; width: 40px; height:40px; font-size: 20px; color: #FFFFFF!important; }
-.count{float:left; text-align:left; padding:0; margin: 5px 0 0 25px;}
+/* Widget grid: the dashboard (.row.form-row.widgets) removes the left padding
+   of every nested column, so the boxes were not centered in the card */
+.widgets .card-block > .statcontainer { padding-left: 1rem; padding-right: 1rem; }
+.statcontainer > .container { padding-left: 0; padding-right: 0; }
+.statcontainer > .container > .row { margin-left: -8px; margin-right: -8px; }
+.statcontainer > .container > .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; }
+.staticon{flex: 0 0 auto; padding: 0; line-height: 1;}
+.staticon i{box-sizing: border-box; display:inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; width: 44px; height:44px; font-size: 18px; color: #FFFFFF!important; }
+.count{text-align:left; padding:0; margin: 0 0 0 14px;}
 .count h3{font-size:28px; font-weight: bold; margin: 0 0 -4px 0; padding:0;}
 
 .sred .staticon i{background-color:  #d9534f;}
 .syellow .staticon i{background-color: #f0ad4e;}
-.sgreen .staticon i{background-color: #5cb85c; padding-left: 7px;}
+.sgreen .staticon i{background-color: #5cb85c;}
 .sblue .staticon i{background-color: #428bca;}
+/* Tabler icons (iconSet = tabler): drawn larger than 1em because the Tabler glyphs
+   have more inner space than Font Awesome; the negative margins keep the same layout */
+.statcontainer .staticon i.ds-tabler { font-style: normal; line-height: 1; }
+.statcontainer .staticon i.ds-tabler svg { display: block; width: 1.2em; height: 1.2em; margin: -0.1em auto; }

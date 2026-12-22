@@ -4,7 +4,7 @@
  * Dashboard Stats widget plugin for Evolution CMS
  * @author    Nicola Lambathakis
  * @category    plugin
- * @version    3.3.0
+ * @version    3.3.1
  * @license	   http://www.gnu.org/copyleft/gpl.html GNU Public License (GPL)
  * @internal    @events OnManagerWelcomeHome,OnManagerMainFrameHeaderHTMLBlock
  * @internal    @installset base
@@ -14,10 +14,10 @@
  * @reportissues https://github.com/Nicola1971/DashboardStats-widget/issues
  * @link
  * @lastupdate  22/12/2026
- * @internal    @properties &wdgVisibility=Show widget for:;menu;All,AdminOnly,AdminExcluded,ThisRoleOnly,ThisUserOnly;All &ThisRole=Run only for this role:;string;;;(role id) &ThisUser=Run only for this user:;string;;;(username) &wdgTitle= Stats widget Title:;string;Evo Stats  &wdgicon= widget icon:;string;fa-bar-chart-o  &iconSet=Icon set:;list;fontawesome,tabler;fontawesome  &Style= Style:;list;box,round,lite,box-mono,round-mono,lite-mono;box &wdgposition=widget position:;text;1 &wdgsizex=widget width:;list;12,6,4,3;12 &DocCountLabel= Documents count label:;string;Documents &startID= Documents count parent:;string;0 &WebUserCountLabel= Web Users label:;string;Web Users &webGroup= Users Web Group:;string;all &UserCountLabel= Manager Users label:;string;Manager Users &AdminCountLabel= Admin label:;string;Admins &HeadBG= Widget Title Background color:;string; &HeadColor= Widget title color:;string; &BodyBG= Widget Body Background color:;string; &BodyColor= Widget Body text color:;string;
+ * @internal    @properties &wdgVisibility=Show widget for:;menu;All,AdminOnly,AdminExcluded,ThisRoleOnly,ThisUserOnly;All &ThisRole=Run only for this role:;string;;;(role id) &ThisUser=Run only for this user:;string;;;(username) &wdgTitle= Stats widget Title:;string;Evo Stats  &wdgicon= widget icon:;string;fa-bar-chart-o  &iconSet=Icon set:;list;fontawesome,tabler;fontawesome  &Style= Style:;list;box,round,lite,box-mono,round-mono,lite-mono;box &wdgposition=widget position:;text;0 &wdgsizex=widget width:;list;12,6,4,3;12 &DocCountLabel= Documents count label:;string;Documents &startID= Documents count parent:;string;0 &WebUserCountLabel= Web Users label:;string;Web Users &webGroup= Users Web Group:;string;all &UserCountLabel= Manager Users label:;string;Manager Users &AdminCountLabel= Admin label:;string;Admins
  */
 // plugin version, added to the CSS url so browsers load the new styles after an update
-$dsVersion = '3.3.0';
+$dsVersion = '3.3.1';
 
 // get manager role and username
 $role = (int)($_SESSION['mgrRole'] ?? 0);
@@ -40,10 +40,6 @@ $WebUserCountLabel = (string)($WebUserCountLabel ?? 'Web Users');
 $webGroup          = trim((string)($webGroup ?? 'all'));
 $UserCountLabel    = (string)($UserCountLabel ?? 'Manager Users');
 $AdminCountLabel   = (string)($AdminCountLabel ?? 'Admins');
-$HeadBG            = (string)($HeadBG ?? '');
-$HeadColor         = (string)($HeadColor ?? '');
-$BodyBG            = (string)($BodyBG ?? '');
-$BodyColor         = (string)($BodyColor ?? '');
 
 if (!in_array($Style, array('box', 'round', 'lite', 'box-mono', 'round-mono', 'lite-mono'), true)) {
     $Style = 'box';
@@ -212,8 +208,18 @@ if ($showWidget) {
                     $headSvg = $tablerSvg('chart-bar', 18);
                 }
                 if ($headSvg !== '') {
-                    $headIcon = '';
-                    $headSvg = '<span class="ds-head-icon" style="display:inline-block;line-height:0;vertical-align:-3px">' . $headSvg . '</span> ';
+                    if (function_exists('svg')) {
+                        // Evo 3.5+: the header is "[+icon_html+] [+title+]" and the core styles
+                        // ".widgets .card-header svg"; an unknown "tabler-" icon leaves icon_html empty,
+                        // so the svg at the start of the title takes the place of the icon, as in the system widgets
+                        $headIcon = 'tabler-dashboardstats';
+                        $headSvg = $headSvg . ' ';
+                    } else {
+                        // Evo 1.4: the header is '<i class="fa [+icon+]"></i> [+title+]', the empty <i>
+                        // is followed by a space: the negative margin removes it
+                        $headIcon = '';
+                        $headSvg = '<span class="ds-head-icon" style="display:inline-block;line-height:0;vertical-align:middle;margin:-2px .25em 0 -.25em">' . $headSvg . '</span>';
+                    }
                 }
             }
 
@@ -258,8 +264,9 @@ if ($showWidget) {
                 'menuindex' => $wdgposition,
                 'id'        => 'DashboardStats' . $pluginid,
                 'cols'      => 'col-md-' . $wdgsizex,
-                'headAttr'  => 'style="background-color:' . $h($HeadBG) . '; color:' . $h($HeadColor) . ';"',
-                'bodyAttr'  => 'style="background-color:' . $h($BodyBG) . '; color:' . $h($BodyColor) . ';"',
+                // empty: the widget follows the colors of the manager theme
+                'headAttr'  => '',
+                'bodyAttr'  => '',
                 'icon'      => $headIcon,
                 'title'     => $headSvg . $h($wdgTitle) . ' ' . $button_pl_config,
                 'body'      => '<div class="col-lg-12 col-md-12 col-sm-12 statcontainer">' . $WidgetOutput . ' </div>'
